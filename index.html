@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Closer Call — Workflow Konzeption</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- ══════════════════════════════════════════════
+     HERO
+     ══════════════════════════════════════════════ -->
+    <section class="hero anim">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Stefan Kummerlöw · Probeaufgabe · Automation Manager
+      </div>
+      <h1>Post Closer Call: <em>Workflow</em> Konzeption</h1>
+      <p class="hero-sub">
+        Die Probeaufgabe verlangt einen Workflow, der nach jedem relevanten
+        Closer Call automatisch einen personalisierten Gmail-Entwurf erstellt,
+        auf Basis des vorgegebenen Toolsets Fireflies, Close und Gmail.<br><br>
+        Mein Ansatz: Trigger und Lead-Matching laufen deterministisch über Metadaten,
+        ein einziger LLM-Aufruf wertet das Transkript aus.
+        Der Draft füllt eine feste Vorlage, kein Freitext, keine stillen Fehler,
+        volle Kontrolle beim Closer.
+      </p>
+      <div class="tech-stack">
+        <div class="tech-chip tc-ff">
+          <span class="tech-chip-icon"><svg xmlns="http://www.w3.org/2000/svg"
+              xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:serif="http://www.serif.com/" width="100%" height="100%"
+              viewBox="0 0 20 20" version="1.1" xml:space="preserve"
+              style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+              <g transform="matrix(1,0,0,1,-312.015636,-630.101009)">
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <rect x="0.787" y="2" width="6.573" height="6.527" style="fill:url(#_Linear1);fill-rule:nonzero;" />
+                </g>
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <rect x="8.574" y="9.88" width="6.575" height="6.526"
+                    style="fill:url(#_Linear2);fill-rule:nonzero;" />
+                </g>
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <path
+                    d="M15.15,2L8.574,2L8.574,8.527L20.786,8.527L20.786,7.594C20.785,6.108 20.191,4.683 19.135,3.638C18.075,2.588 16.642,1.999 15.15,2Z"
+                    style="fill:url(#_Linear3);fill-rule:nonzero;" />
+                </g>
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <path
+                    d="M0.786,9.88L0.786,16.406C0.786,17.89 1.38,19.313 2.436,20.362C3.497,21.412 4.931,22.001 6.423,22L7.362,22L7.362,9.88L0.786,9.88Z"
+                    style="fill:url(#_Linear4);fill-rule:nonzero;" />
+                </g>
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <path d="M0.786,2L7.36,8.527L0.786,8.527L0.786,2Z" style="fill:url(#_Linear5);fill-rule:nonzero;" />
+                </g>
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <path d="M8.574,9.88L15.149,16.406L8.574,16.406L8.574,9.88Z"
+                    style="fill:url(#_Linear6);fill-rule:nonzero;" />
+                </g>
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <path
+                    d="M0.786,16.406C0.786,17.89 1.38,19.313 2.436,20.362C3.497,21.412 4.931,22.001 6.423,22L7.362,22L7.362,9.88L0.786,16.406Z"
+                    style="fill:url(#_Linear7);fill-rule:nonzero;" />
+                </g>
+                <g transform="matrix(0.989899,0,0,0.989899,311.237576,628.121211)">
+                  <path
+                    d="M15.15,2C16.644,2 18.078,2.59 19.135,3.638C20.19,4.683 20.785,6.109 20.785,7.594L20.785,8.527L8.576,8.527L15.15,2Z"
+                    style="fill:url(#_Linear8);fill-rule:nonzero;" />
+                </g>
+              </g>
+              <defs>
+                <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(-27.638,-29.038,29.038,-27.638,16.868,18.512)">
+                  <stop offset="0" style="stop-color:rgb(232,42,115);stop-opacity:1" />
+                  <stop offset="0.11" style="stop-color:rgb(222,45,122);stop-opacity:1" />
+                  <stop offset="0.3" style="stop-color:rgb(197,56,143);stop-opacity:1" />
+                  <stop offset="0.54" style="stop-color:rgb(155,74,176);stop-opacity:1" />
+                  <stop offset="0.82" style="stop-color:rgb(98,98,222);stop-opacity:1" />
+                  <stop offset="0.99" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                  <stop offset="1" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(-27.638,-29.039,29.039,-27.638,16.964,18.423)">
+                  <stop offset="0" style="stop-color:rgb(255,60,130);stop-opacity:1" />
+                  <stop offset="0.1" style="stop-color:rgb(245,62,136);stop-opacity:1" />
+                  <stop offset="0.27" style="stop-color:rgb(220,69,152);stop-opacity:1" />
+                  <stop offset="0.49" style="stop-color:rgb(178,81,178);stop-opacity:1" />
+                  <stop offset="0.75" style="stop-color:rgb(121,97,215);stop-opacity:1" />
+                  <stop offset="0.99" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                  <stop offset="1" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="_Linear3" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(-9.365,-33.937,33.937,-9.365,21.555,14.055)">
+                  <stop offset="0" style="stop-color:rgb(232,42,115);stop-opacity:1" />
+                  <stop offset="0.11" style="stop-color:rgb(222,45,122);stop-opacity:1" />
+                  <stop offset="0.3" style="stop-color:rgb(197,56,143);stop-opacity:1" />
+                  <stop offset="0.54" style="stop-color:rgb(155,74,176);stop-opacity:1" />
+                  <stop offset="0.82" style="stop-color:rgb(98,98,222);stop-opacity:1" />
+                  <stop offset="0.99" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                  <stop offset="1" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="_Linear4" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(-33.525,-10.213,10.213,-33.525,12.338,22.824)">
+                  <stop offset="0" style="stop-color:rgb(232,42,115);stop-opacity:1" />
+                  <stop offset="0.11" style="stop-color:rgb(222,45,122);stop-opacity:1" />
+                  <stop offset="0.3" style="stop-color:rgb(197,56,143);stop-opacity:1" />
+                  <stop offset="0.54" style="stop-color:rgb(155,74,176);stop-opacity:1" />
+                  <stop offset="0.82" style="stop-color:rgb(98,98,222);stop-opacity:1" />
+                  <stop offset="0.99" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                  <stop offset="1" style="stop-color:rgb(59,115,255);stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="_Linear5" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(9.39,21.517,-21.517,9.39,-2.429,-6.152)">
+                  <stop offset="0" style="stop-color:rgb(232,42,115);stop-opacity:0.18" />
+                  <stop offset="0.11" style="stop-color:rgb(222,40,110);stop-opacity:0.18" />
+                  <stop offset="0.3" style="stop-color:rgb(197,35,97);stop-opacity:0.18" />
+                  <stop offset="0.54" style="stop-color:rgb(155,26,77);stop-opacity:0.18" />
+                  <stop offset="0.83" style="stop-color:rgb(98,15,48);stop-opacity:0.18" />
+                  <stop offset="0.99" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                  <stop offset="1" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                </linearGradient>
+                <linearGradient id="_Linear6" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(9.39,21.518,-21.518,9.39,5.359,1.727)">
+                  <stop offset="0" style="stop-color:rgb(232,42,115);stop-opacity:0.18" />
+                  <stop offset="0.11" style="stop-color:rgb(222,40,110);stop-opacity:0.18" />
+                  <stop offset="0.3" style="stop-color:rgb(197,35,97);stop-opacity:0.18" />
+                  <stop offset="0.54" style="stop-color:rgb(155,26,77);stop-opacity:0.18" />
+                  <stop offset="0.83" style="stop-color:rgb(98,15,48);stop-opacity:0.18" />
+                  <stop offset="0.99" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                  <stop offset="1" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                </linearGradient>
+                <linearGradient id="_Linear7" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(21.267,14.128,-14.128,21.267,-1.397,1.383)">
+                  <stop offset="0" style="stop-color:rgb(232,42,115);stop-opacity:0.18" />
+                  <stop offset="0.11" style="stop-color:rgb(222,40,110);stop-opacity:0.18" />
+                  <stop offset="0.3" style="stop-color:rgb(197,35,97);stop-opacity:0.18" />
+                  <stop offset="0.54" style="stop-color:rgb(155,26,77);stop-opacity:0.18" />
+                  <stop offset="0.83" style="stop-color:rgb(98,15,48);stop-opacity:0.18" />
+                  <stop offset="0.99" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                  <stop offset="1" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                </linearGradient>
+                <linearGradient id="_Linear8" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"
+                  gradientTransform="matrix(3.644,28.772,-28.772,3.644,-464.769,461.172)">
+                  <stop offset="0" style="stop-color:rgb(232,42,115);stop-opacity:0.18" />
+                  <stop offset="0.11" style="stop-color:rgb(222,40,110);stop-opacity:0.18" />
+                  <stop offset="0.3" style="stop-color:rgb(197,35,97);stop-opacity:0.18" />
+                  <stop offset="0.54" style="stop-color:rgb(155,26,77);stop-opacity:0.18" />
+                  <stop offset="0.83" style="stop-color:rgb(98,15,48);stop-opacity:0.18" />
+                  <stop offset="0.99" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                  <stop offset="1" style="stop-color:rgb(61,8,30);stop-opacity:0.18" />
+                </linearGradient>
+              </defs>
+            </svg></span>
+          Fireflies.ai
+          <span class="chip-sep">·</span>
+          <span style="font-weight:400;color:var(--text-dim);font-size:12px;">Recording &amp; Transkript</span>
+        </div>
+        <div class="tech-chip tc-crm">
+          <span class="tech-chip-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+              viewBox="0 0 32 32" fill="none">
+              <g clip-path="url(#clip0_243_21015)">
+                <mask id="mask0_243_21015" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="1" width="32"
+                  height="30">
+                  <path d="M32 1H0V31H32V1Z" fill="white" />
+                </mask>
+                <g mask="url(#mask0_243_21015)">
+                  <path
+                    d="M16 24.5C7.03 24.5 0 20.765 0 16C0 11.235 7.03 7.5 16 7.5C24.97 7.5 32 11.235 32 16C32 20.765 24.97 24.5 16 24.5ZM16 10C9.615 10 2.5 12.465 2.5 16C2.5 19.535 9.615 22 16 22C22.385 22 29.5 19.535 29.5 16C29.5 12.465 22.385 10 16 10Z"
+                    fill="#4EC375" />
+                  <path
+                    d="M21.415 30.5199C17.405 30.5199 12.275 26.5549 8.63497 20.2499C6.56997 16.6749 5.31497 12.8999 5.09497 9.61489C4.85497 6.01489 5.88497 3.36489 7.99497 2.14489C10.105 0.924883 12.92 1.35988 15.915 3.36489C18.65 5.19989 21.29 8.17489 23.355 11.7499C27.84 19.5199 28.12 27.4749 23.995 29.8549C23.215 30.3049 22.345 30.5199 21.41 30.5199H21.415ZM10.625 3.96989C10.105 3.96989 9.63997 4.07989 9.24997 4.30989C8.02497 5.01489 7.41997 6.88988 7.58997 9.44988C7.78497 12.3599 8.92497 15.7549 10.8 19.0049C13.99 24.5349 19.685 29.4649 22.745 27.6949C25.805 25.9249 24.385 18.5349 21.19 13.0049C19.315 9.75489 16.945 7.06988 14.525 5.44988C13.075 4.47988 11.725 3.97989 10.62 3.97989L10.625 3.96989Z"
+                    fill="#1463FF" />
+                  <path
+                    d="M10.62 30.5348C9.66505 30.5348 8.78505 30.3098 8.00005 29.8548C5.89005 28.6348 4.85505 25.9848 5.10005 22.3848C5.32005 19.0998 6.57505 15.3248 8.64005 11.7498C13.125 3.97985 19.875 -0.240154 24 2.14485C28.125 4.52985 27.8451 12.4798 23.3601 20.2498C21.2951 23.8248 18.655 26.7998 15.92 28.6348C14.04 29.8948 12.23 30.5348 10.62 30.5348ZM21.31 3.94485C18.13 3.94485 13.545 8.24985 10.8 12.9998C8.92505 16.2498 7.78505 19.6398 7.59005 22.5548C7.42005 25.1148 8.02505 26.9848 9.25005 27.6948C10.475 28.3998 12.395 27.9898 14.53 26.5598C16.955 24.9348 19.32 22.2498 21.195 19.0048C24.385 13.4748 25.81 6.07985 22.75 4.31485C22.32 4.06485 21.835 3.94985 21.31 3.94985V3.94485Z"
+                    fill="#FFBC00" />
+                  <path d="M16 22C9.615 22 2.5 19.535 2.5 16H0C0 20.765 7.03 24.5 16 24.5V22Z" fill="#4EC375" />
+                  <path
+                    d="M16.5749 7.0749C15.9049 6.4549 15.2199 5.9049 14.5299 5.4399C13.8499 4.9849 13.1899 4.6299 12.5699 4.3849L13.3999 2.0249C14.2199 2.3399 15.0649 2.7849 15.9249 3.3649C16.8299 3.9749 17.7299 4.7049 18.5999 5.5449L16.5799 7.0749H16.5749Z"
+                    fill="#1463FF" />
+                  <path
+                    d="M18.58 27.24C17.5 26.66 16.375 25.795 15.285 24.75L13.37 26.415C14.49 27.5 15.64 28.39 16.78 29.06L18.585 27.24H18.58Z"
+                    fill="#1463FF" />
+                  <path
+                    d="M27.52 12.945C24.96 11.125 20.315 10 16 10V7.5C21.025 7.5 25.44 8.67 28.355 10.54L27.52 12.945Z"
+                    fill="#4EC375" />
+                </g>
+              </g>
+              <defs>
+                <clipPath id="clip0_243_21015">
+                  <rect width="32" height="30" fill="white" transform="translate(0 1)" />
+                </clipPath>
+              </defs>
+            </svg></span>
+          Close
+          <span class="chip-sep">·</span>
+          <span style="font-weight:400;color:var(--text-dim);font-size:12px;">Lead-Matching &amp; Daten</span>
+        </div>
+        <div class="tech-chip tc-gm">
+          <span class="tech-chip-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="52 42 88 66">
+              <path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6" />
+              <path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15" />
+              <path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2" />
+              <path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92" />
+              <path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2" />
+            </svg></span>
+          Gmail
+          <span class="chip-sep">·</span>
+          <span style="font-weight:400;color:var(--text-dim);font-size:12px;">Drafts &amp; Versand</span>
+        </div>
+      </div>
+      <div class="hero-divider"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     01 — KONTEXT & ZIEL
+     ══════════════════════════════════════════════ -->
+    <section class="anim d1">
+      <p class="section-label">01 — Ausgangslage</p>
+      <h2>Kontext &amp; Ziel</h2>
+      <div class="kontext-grid">
+
+        <div class="kontext-card">
+          <h3>Situation heute</h3>
+          <ul>
+            <li>Vertriebscalls werden mit Fireflies aufgezeichnet &amp; transkribiert</li>
+            <li>Leads und Gesprächshistorie sind in Close CRM gepflegt</li>
+            <li>Follow-up-Mails werden aktuell vollständig manuell verfasst</li>
+            <li>Bestehende E-Mail-Vorlage: statischer Rahmen + dynamische Felder</li>
+            <li>Prozess ist zeitaufwendig und fehleranfällig</li>
+            <li>Kein automatisches Versenden — Nutzer prüft und versendet selbst</li>
+          </ul>
+        </div>
+
+        <div class="kontext-card goal-card">
+          <h3>Automatisierungsziel</h3>
+          <ul>
+            <li>Relevante Closer Calls automatisch erkennen</li>
+            <li>Transkript-Daten aus Fireflies extrahieren</li>
+            <li>Meeting dem richtigen Lead in Close zuordnen</li>
+            <li>Gmail-Draft auf Basis der Vorlage befüllen</li>
+            <li>Nutzer per Notification mit direktem Draft-Link informieren</li>
+            <li>Robuste Fallbacks für jede Fehlersituation</li>
+          </ul>
+          <div class="goal-highlight">
+            <strong>Kernprinzip: Human-in-the-Loop</strong>
+            Der Entwurf wird <em>nicht</em> automatisch versendet.
+            Der Nutzer behält volle Kontrolle und prüft vor dem Senden.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     02 — DIE 8 SCHRITTE
+     ══════════════════════════════════════════════ -->
+    <section class="anim d2">
+      <p class="section-label">02 — Workflow-Architektur</p>
+      <h2>Die 8 Schritte im Detail</h2>
+      <div class="steps-grid">
+
+        <div class="step-card">
+          <div class="step-num">SCHRITT 01</div>
+          <div class="step-title">Relevanten Closer Call erkennen</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-in">INPUT</span>
+              <span class="sio-text">„Transcription complete"-Webhook von Fireflies nach Meeting-Ende</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-dec">CHECK</span>
+              <span class="sio-text">Primär über Metadaten: Kalender-Tag oder Deal-Stage in Close (z. B. Stage =
+                „Closing"). Nur wenn Metadaten fehlen: optionaler LLM-Aufruf setzt Flag <code
+                  style="font-size:11px;background:var(--primary-bg);color:var(--primary);border-radius:3px;padding:1px 4px;">is_closer_call</code>.
+                Kein LLM-Aufruf für jedes beliebige Meeting: spart Kosten und Latenz.</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">OUTPUT</span>
+              <span class="sio-text"><code
+                  style="font-size:11px;background:var(--green-bg);color:var(--green);border-radius:3px;padding:1px 4px;">is_closer_call = true</code>
+                → Workflow läuft weiter; kein Tag / false → Abbruch ohne Aktion</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">SCHRITT 02</div>
+          <div class="step-title">Daten aus Fireflies extrahieren</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-in">INPUT</span>
+              <span class="sio-text">Meeting-ID aus dem Fireflies-Webhook-Payload</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-dec">CHECK</span>
+              <span class="sio-text">API-Aufruf an Fireflies: Metadaten (Datum, Titel, Teilnehmer-E-Mails) und
+                Transkript-Text werden eingesammelt. Datenabholung über die Fireflies GraphQL API.</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">OUTPUT</span>
+              <span class="sio-text">Datum, Titel, Teilnehmer-E-Mails und Transkript-Text; E-Mails fließen direkt in das
+                Lead-Matching (Schritt 03)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">SCHRITT 03</div>
+          <div class="step-title">Meeting zu Lead in Close matchen</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-in">INPUT</span>
+              <span class="sio-text">Teilnehmer-E-Mails und -Domains aus Schritt 02</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-dec">CHECK</span>
+              <span class="sio-text">API-Abfrage Close: E-Mail-Domain-Matching (z. B. @acme-corp.de → Firma „Acme
+                Corp"). Bei 0 oder 2+ Matches: Draft wird trotzdem erstellt (generische Anrede) und ein Task mit hoher
+                Priorität in Close angelegt.</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">OUTPUT</span>
+              <span class="sio-text">Close Lead-ID bei 1 Match. 0 oder 2+ Matches: Draft mit generischer Anrede +
+                Prioritäts-Task in Close zur manuellen Klärung</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">SCHRITT 04</div>
+          <div class="step-title">Relevante CRM-Daten abrufen</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-in">INPUT</span>
+              <span class="sio-text">Close Lead-ID aus Schritt 03</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-dec">CHECK</span>
+              <span class="sio-text">API-Abfrage Close: Kontaktdaten, Deal-Status, historische Aktivitäten &amp;
+                Call-Notizen</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">OUTPUT</span>
+              <span class="sio-text">Name, E-Mail, Unternehmen, Status, letzte Gesprächsnotizen, offene Punkte</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">SCHRITT 05</div>
+          <div class="step-title">Gesprächsinhalte aus Transkript extrahieren</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-in">INPUT</span>
+              <span class="sio-text">Vollständiges Transkript + CRM-Kontext aus den Vorschritten</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-dec">CHECK</span>
+              <span class="sio-text">Einmaliger LLM-Aufruf mit strukturiertem Prompt. Gibt zurück: <code
+                  style="font-size:11px;background:var(--primary-bg);color:var(--primary);border-radius:3px;padding:1px 4px;">is_closer_call</code>
+                (true/false), Pain Points, besprochene Lösung, Next Steps, wichtige Zahlen (Budget, Laufzeit).
+                Formatiert als JSON</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">OUTPUT</span>
+              <span class="sio-text"><code
+                  style="font-size:11px;background:var(--red-bg);color:var(--red);border-radius:3px;padding:1px 4px;">false</code>
+                → Workflow endet, kein Draft. <code
+                  style="font-size:11px;background:var(--green-bg);color:var(--green);border-radius:3px;padding:1px 4px;">true</code>
+                → strukturiertes JSON fließt direkt in die Vorlage (Schritt 06)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card sc-green">
+          <div class="step-num">SCHRITT 06</div>
+          <div class="step-title">Gmail Draft anhand der Vorlage erstellen</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-in">INPUT</span>
+              <span class="sio-text">Strukturiertes JSON aus Schritt 05 + CRM-Stammdaten + feste
+                Follow-up-Vorlage</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-dec">CHECK</span>
+              <span class="sio-text">Template-Engine befüllt vordefinierte Platzhalter per String-Ersetzung: Name,
+                Firma, Datum (aus CRM/Fireflies) sowie 1–3 Textbausteine aus der LLM-Auswertung.</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">OUTPUT</span>
+              <span class="sio-text">Gmail Draft-ID + direkter Link; Betreff-Schema: <code
+                  style="font-size:11px;background:var(--primary-bg);color:var(--primary);border-radius:3px;padding:1px 4px;">[Follow-up] Firma – Datum – Closer Call</code></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card sc-green">
+          <div class="step-num">SCHRITT 07</div>
+          <div class="step-title">Nutzer informieren, Draft auffindbar machen</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-in">INPUT</span>
+              <span class="sio-text">Draft-Link + Lead-Name + Firma aus Schritt 06</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-dec">CHECK</span>
+              <span class="sio-text">Task mit hoher Priorität in Close anlegen: „Neuer Follow-up-Draft erstellt – bitte
+                prüfen und versenden" + direkter Link. Der Draft ist über das konsistente Betreff-Schema in Gmail sofort
+                auffindbar. Slack wäre eine sinnvolle Erweiterung, liegt aber außerhalb des vorgegebenen
+                Toolsets.</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">OUTPUT</span>
+              <span class="sio-text">Task in Close angelegt, Draft über Gmail-Suche via Betreff-Schema sofort
+                auffindbar</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card sc-red">
+          <div class="step-num">SCHRITT 08</div>
+          <div class="step-title">Fehlerfälle &amp; Fallbacks definieren</div>
+          <div class="step-io">
+            <div class="step-io-row">
+              <span class="sio-label l-err">FEHLER</span>
+              <span class="sio-text">Transkript-Timeout · kein eindeutiger CRM-Match · API-Fehler Close oder Gmail · LLM
+                gibt <code
+                  style="font-size:11px;background:var(--red-bg);color:var(--red);border-radius:3px;padding:1px 4px;">is_closer_call = false</code>
+                zurück</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-err">FALLBACK</span>
+              <span class="sio-text">Fehlerhinweise werden NICHT in den Draft geschrieben (Risiko versehentliches
+                Senden). Alle Probleme landen als Tasks in Close. Bei unsicheren Daten: konservativer, generischerer
+                Draft statt riskanter Platzhaltertext.</span>
+            </div>
+            <div class="step-io-row">
+              <span class="sio-label l-out">ZIEL</span>
+              <span class="sio-text">Keine stillen Fehler — jede Ausnahme wird als Task in Close dokumentiert und dem
+                Nutzer sichtbar gemacht</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     03 — FLOWCHART
+     ══════════════════════════════════════════════ -->
+    <section class="anim d3">
+      <p class="section-label">03 — Entscheidungslogik</p>
+      <div class="chart-head">
+        <div>
+          <h2 style="margin-bottom:5px;">Workflow-Flowchart</h2>
+          <p style="font-size:13px;color:var(--text-dim);">Alle Pfade inklusive Entscheidungsknoten und
+            Fehler-Abzweigungen</p>
+        </div>
+      </div>
+
+      <div class="chart-legend2">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#3B82F6;"></div> Automatisierter Prozessschritt
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#F59E0B;"></div> Entscheidungsknoten
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#EF4444;"></div> Fehler- / Fallback-Pfad
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#22C55E;"></div> Start- / Erfolgszustand
+        </div>
+      </div>
+
+      <div class="mermaid-wrap">
+        <div class="zoom-controls">
+          <button onclick="zoomDiagram(this, 1.25)" title="Hineinzoomen">+</button>
+          <button onclick="zoomDiagram(this, 0.8)" title="Herauszoomen">−</button>
+          <button onclick="resetZoom(this)" title="Zoom zurücksetzen">↺</button>
+        </div>
+        <pre class="mermaid">
+          flowchart TD
+          %% Start: Transkript ist fertig
+          START([Fireflies: Transcription complete]) --> B{Ist der Termin als<br/>Sales-/Abschlussgespräch markiert?}
+
+          %% 1. Relevanten Closer Call erkennen (ohne LLM)
+          B -->|Ja: Markierung in CRM/Kalender| C[API-Aufruf Fireflies:<br/>Metadaten + Transkript abrufen]
+          B -->|Nein| Z1[Ende: kein Trigger]
+
+          %% 2. Daten aus Fireflies extrahieren
+          C --> F[Fireflies-Daten nutzen:<br/>Teilnehmer-E-Mails · Titel · Datum · Transkript]
+
+          %% 3. Meeting zu Lead in Close matchen
+          F --> F1[API-Aufruf Close:<br/>Kontakt- & Domain-Matching]
+          F1 --> G{Match-Ergebnis?}
+          G -->|1 eindeutiger Kontakt| H[CRM-Daten laden<br/>Name · Firma · Stage]
+          G -->|0 oder 2+ Kontakte/Firmen| Z3[Task in Close:<br> Match klären<br/>Draft mit generischer Anrede]
+
+          %% 4 + 5. CRM-Infos + Gesprächsinhalte (ein LLM-Call)
+          H --> I[LLM aufrufen:<br/>Transkript + CRM-Kontext →<br/>is_closer_call + Pain Points + Next Steps]
+          Z3 --> I
+
+          %% Sicherheitscheck: wirklich Closer?
+          I --> J{is_closer_call = true?}
+          J -->|false| Z4[Ende: kein Draft erstellt]
+          J -->|true| L[Template befüllen:<br/>Name + Firma + Datum + <br>LLM-Textbausteine]
+
+          %% 6. Gmail-Draft erstellen
+          L --> M{Gmail API:<br/>Draft erstellen}
+          M -->|API-Fehler| Z5[Task in Close:<br> API-Fehler<br/>max. 3 Retry-Versuche]
+          M -->|Erfolg| N[Task in Close:<br> Draft-Link für Follow-up von Firma-Datum]
+
+          %% 7. Nutzer informieren
+          N --> END([Nutzer sieht Task in Close,<br/>prüft Draft und versendet])
+
+          classDef error   fill:#FEF2F2,stroke:#EF4444,color:#991B1B
+          classDef success fill:#F0FDF4,stroke:#22C55E,color:#166534
+          classDef process fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A
+          classDef decision fill:#FFFBEB,stroke:#F59E0B,color:#92400E
+
+          class Z1,Z3,Z4,Z5 error
+          class START,END success
+          class C,F,F1,H,I,L,N process
+          class B,G,J,M decision
+
+
+    </pre>
+      </div>
+
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#3B82F6;"></div> Automatisierter Prozessschritt
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#F59E0B;"></div> Entscheidungsknoten
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#EF4444;"></div> Fehler- / Fallback-Pfad
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#22C55E;"></div> Start- / Erfolgszustand
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     04 — GMAIL DRAFT MOCKUP
+     ══════════════════════════════════════════════ -->
+    <section class="anim d4">
+      <p class="section-label">04 — Output-Vorschau</p>
+      <h2>Gmail Draft Mockup (Interaktive Demo)</h2>
+      <p style="font-size:14px;color:var(--text-dim);margin-bottom:16px;line-height:1.65;">
+        Simulierte Gmail-Oberfläche mit dem automatisch generierten Entwurf. Die Vorlage ist fest vorgegeben, der Text
+        wird nicht frei generiert, sondern per String-Ersetzung befüllt. Gelb markierte Felder kommen dynamisch aus CRM
+        oder Transkript-Auswertung, alles andere ist statischer Vorlagentext.
+      </p>
+
+      <div class="field-legend" style="margin-bottom:26px;">
+        <div class="fl-item">
+          <span class="fl-chip fd fd-blue">{{Feld}}</span>
+          Dynamisch aus Close CRM
+        </div>
+        <div class="fl-item">
+          <span class="fl-chip fd">{{Feld}}</span>
+          Dynamisch aus Fireflies-Transkript
+        </div>
+
+      </div>
+
+      <div class="gmail-wrap">
+        <!-- Topbar -->
+        <div class="gm-topbar">
+          <div class="gm-logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="52 42 88 66">
+              <path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6" />
+              <path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15" />
+              <path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2" />
+              <path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92" />
+              <path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2" />
+            </svg>
+          </div>
+          <input class="gm-searchbar" type="text" value="Entwurf Post Closer Call" readonly>
+          <div class="gm-avatar">MK</div>
+        </div>
+
+        <!-- Body -->
+        <div class="gm-body">
+          <!-- Sidebar -->
+          <div class="gm-sidebar">
+            <div class="gm-compose-btn">
+              <div class="gm-compose-btn-circle">+</div>
+              Verfassen
+            </div>
+            <div class="gm-nav">
+              <div class="gm-nav-bar"></div> Posteingang <span class="gm-nav-count">12</span>
+            </div>
+            <div class="gm-nav">
+              <div class="gm-nav-bar"></div> Markiert
+            </div>
+            <div class="gm-nav">
+              <div class="gm-nav-bar"></div> Gesendet
+            </div>
+            <div class="gm-nav active">
+              <div class="gm-nav-bar blue"></div> Entwürfe <span class="gm-nav-count" style="color:#1A73E8;">1</span>
+            </div>
+            <div class="gm-divider-line"></div>
+            <div class="gm-nav">
+              <div class="gm-nav-bar"></div> Alle Mails
+            </div>
+            <div class="gm-nav">
+              <div class="gm-nav-bar"></div> Spam
+            </div>
+            <div class="gm-nav">
+              <div class="gm-nav-bar"></div> Papierkorb
+            </div>
+          </div>
+
+          <!-- Main -->
+          <div class="gm-main">
+            <div class="gm-list-tabs">
+              <div class="gm-tab active">Hauptordner</div>
+              <div class="gm-tab">Soziale Netzwerke</div>
+              <div class="gm-tab">Werbung</div>
+            </div>
+
+            <!-- Inbox rows -->
+            <div class="gm-row" style="opacity:0.45;">
+              <div class="gm-row-check"></div>
+              <div class="gm-sender">Notion</div>
+              <div class="gm-subject">Weekly digest <span class="gm-snippet">— Your workspace activity this
+                  week...</span></div>
+              <div class="gm-date">Mo.</div>
+            </div>
+            <div class="gm-row" style="opacity:0.45;">
+              <div class="gm-row-check"></div>
+              <div class="gm-sender">GitHub</div>
+              <div class="gm-subject">PR #142 was merged <span class="gm-snippet">— New activity in your
+                  repository...</span></div>
+              <div class="gm-date">Di.</div>
+            </div>
+            <div class="gm-row unread">
+              <div class="gm-row-check checked"></div>
+              <div class="gm-sender" style="color:#1A73E8;">⚡ Automation</div>
+              <div class="gm-subject">
+                <span class="gm-badge">Entwurf</span>
+                [Follow-up] Acme Corp – 24.02.2025 – Closer Call
+                <span class="gm-snippet"> — Hallo Max, vielen Dank für unser heutiges Gespräch...</span>
+              </div>
+              <div class="gm-date" style="color:#1A73E8;font-weight:700;">Jetzt</div>
+            </div>
+            <div class="gm-row" style="opacity:0.45;">
+              <div class="gm-row-check"></div>
+              <div class="gm-sender">Stripe</div>
+              <div class="gm-subject">Payment processed <span class="gm-snippet">— Invoice #INV-2024-0089...</span>
+              </div>
+              <div class="gm-date">Di.</div>
+            </div>
+
+            <!-- Compose window -->
+            <div class="gm-compose">
+              <div class="compose-hdr">
+                Neuer Entwurf
+                <div class="compose-hdr-actions">
+                  <span>−</span><span>⤢</span><span>✕</span>
+                </div>
+              </div>
+              <div class="compose-field">
+                <span class="cf-label">An</span>
+                <span class="cf-val">
+                  <span class="fd fd-blue">max.mustermann@acme-corp.de</span>
+                </span>
+              </div>
+              <div class="compose-field">
+                <span class="cf-label">Betreff</span>
+                <span class="cf-val">
+                  [Follow-up] <span class="fd fd-blue">Acme Corp</span> – <span class="fd fd-blue">24.02.2025</span> –
+                  Closer Call
+                </span>
+              </div>
+              <div class="compose-body">
+                <p>Hallo <span class="fd fd-blue">Max</span>,</p>
+                <br>
+                <p>vielen Dank für unser heutiges Gespräch. Es war sehr aufschlussreich, mehr über <span
+                    class="fd fd-blue">Acme Corp</span> und Ihre aktuellen Herausforderungen zu erfahren.</p>
+                <br>
+                <p><strong>Ihre zentralen Herausforderungen:</strong></p>
+                <ul>
+                  <li><span class="fd">Manuelle Reporting-Prozesse kosten ca. 8 Std./Woche</span></li>
+                  <li><span class="fd">Fehlende Integration zwischen CRM und Buchhaltung</span></li>
+                  <!-- <li><span class="fd fd-red">[Ggf. weiterer Punkt – bitte ergänzen]</span></li> -->
+                </ul>
+                <br>
+                <p><strong>Vereinbarte nächste Schritte:</strong></p>
+                <ul>
+                  <li><span class="fd">Technisches Setup-Gespräch bis 28.02.2025</span></li>
+                  <li><span class="fd">Angebot mit Starter-Paket wird bis Freitag zugesandt</span></li>
+                </ul>
+                <br>
+                <p>Wie besprochen, erhalten Sie <span class="fd">das finale Angebot für das Starter-Paket (3 Monate ·
+                    €1.200/Monat)</span> in den nächsten Tagen.</p>
+                <br>
+                <p>Ich freue mich auf Ihre Rückmeldung und stehe für Rückfragen jederzeit zur Verfügung.</p>
+                <br>
+                <p>Mit freundlichen Grüßen,<br>
+                  Markus Klein<br>
+                  <span style="color:#5F6368;font-size:12px;">Sales Manager · Company GmbH · +49 151 1234
+                    5678</span></span>
+                </p>
+              </div>
+              <div class="compose-toolbar">
+                <button class="compose-send" type="button" onclick="openAboutModal()">Senden</button>
+                <div class="send-hint">← Klick mich</div>
+                <!-- <div class="tb-icon"></div>
+                <div class="tb-icon"></div> -->
+              </div>
+            </div>
+          </div><!-- .gm-main -->
+        </div><!-- .gm-body -->
+      </div><!-- .gmail-wrap -->
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     05 — DESIGNENTSCHEIDUNGEN
+     ══════════════════════════════════════════════ -->
+    <section class="anim d5">
+      <p class="section-label">05 — Analyse</p>
+      <h2>Designentscheidungen &amp; Herausforderungen</h2>
+      <div class="decisions-grid">
+
+        <div class="dd-card">
+          <div class="dd-icon" style="background:#FDEEE7;">🔔</div>
+          <h3>Trigger-Logik: Wann startet der Workflow?</h3>
+          <p>Fireflies sendet einen „Transcription complete"-Webhook. Die Erkennung, ob es ein Closer Call ist, stützt
+            sich primär auf Metadaten nicht auf ein Sprachmodell.</p>
+          <ul>
+            <li>Primärcheck: Kalender-Tag oder Deal-Stage in Close (z. B. Stage = „Closing") deterministisch und
+              kostenlos</li>
+            <li>Nur wenn Metadaten fehlen oder widersprüchlich sind: optionaler LLM-Aufruf setzt das Flag <code
+                style="font-size:11px;">is_closer_call</code></li>
+            <li>Vorteil: Kein LLM-Aufruf für jedes beliebige Meeting, was Kosten und Latenz gezielt reduziert</li>
+            <li>Herausforderung: Sales-Kalendereinträge sind diskret benannt (kein „Closer Call" im Titel) → Lösung:
+              CRM-Stage als primäre Quelle</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <div class="dd-icon" style="background:#FFF6E0;">🎯</div>
+          <h3>Matching-Strategie: Lead in Close finden</h3>
+          <p>Das Matching läuft über E-Mail-Domains der Teilnehmer gegen Close-Kontakte und -Unternehmen.</p>
+          <ul>
+            <li>Primär: Exakter E‑Mail-Abgleich auf Kontakt-Ebene (z. B. max.mustermann@acme‑corp.de → Kontakt in
+              Close).</li>
+            <li>Fallback: Domain-Abgleich (z. B. @acme‑corp.de → Unternehmen ‚Acme Corp‘ in Close), wenn kein
+              eindeutiger Kontakt gefunden wird.</li>
+            <li>1 Kontakt-Match → Lead wird direkt zugeordnet, Workflow läuft automatisch weiter.
+            </li>
+            <li>0 oder 2+ Kontakte/Firmen → Draft wird trotzdem erstellt (generische Anrede) + Task mit hoher Priorität
+              in Close, um den Match manuell zu klären.</li>
+            <li>Warum kein LLM? Matching-Fehler durch ein Sprachmodell wären schwerer zu erkennen und nachzuvollziehen
+              als ein klarer ‚kein eindeutiger Treffer‘.</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <div class="dd-icon" style="background:#F0FDF4;">🧠</div>
+          <h3>Transkript-Auswertung: Einmaliger LLM-Schritt</h3>
+          <p>Wir nutzen ein Sprachmodell genau einmal: um das Transkript auszuwerten und die wichtigsten Gesprächspunkte
+            strukturiert herauszuziehen. Das ist der einzige LLM-Aufruf im gesamten Workflow.</p>
+          <ul>
+            <li>Prompt gibt zurück: <code style="font-size:11px;">is_closer_call</code> (true/false), Pain Points,
+              besprochene Lösung, Next Steps, wichtige Zahlen</li>
+            <li>Der Draft-Text wird danach nicht frei generiert. Die LLM-Ausgabe liefert nur 1–3 Textbausteine für die
+              Vorlage</li>
+            <li>Output ist ein definiertes JSON-Schema; die Felder sind vorgegeben, nicht offen formuliert</li>
+            <li>Historische Call-Notizen aus Close können als Prompt-Kontext mitgegeben werden, um Wiederholungen zu
+              vermeiden</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <div class="dd-icon" style="background:#FFF1F2;">🛡️</div>
+          <h3>Fehler-Handling: Keine stillen Fehler</h3>
+          <p>Fehlerhinweise und technische Warnungen gehören nicht in den Kunden-Draft. Das Risiko: interne Markierungen
+            werden versehentlich mitgesendet.</p>
+          <ul>
+            <li>Alle Auffälligkeiten (unklarer Match, fehlende Felder, API-Fehler) werden als Tasks in Close
+              dokumentiert, nie im E-Mail-Text</li>
+            <li>Bei Datenlücken: der Draft bleibt bewusst generischer statt mit unsicheren Inhalten befüllt zu werden
+            </li>
+            <li>API-Fehler Close / Gmail → max. 3 automatische Retry-Versuche, danach Task in Close</li>
+            <li>Lieber ein etwas allgemeinerer Draft, den der Nutzer minimal ergänzt, als ein riskant vollautomatischer
+            </li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <div class="dd-icon" style="background:#FDEEE7;">🗓️</div>
+          <h3>Diskretion: Meeting-Benennung im Kalender</h3>
+          <p>Sales-Termine werden bewusst nicht immer als „Closer Call" betitelt — das wäre in Kundenmeetings unpassend.
+            Die Call-Erkennung kann sich deshalb nicht allein auf den Kalendertitel stützen.</p>
+          <ul>
+            <li>Primäre Erkennung über interne CRM-Stage in Close (z. B. Deal-Stage = „Closing") oder interne
+              Kalender-Tags</li>
+            <li>Sekundär: optionaler LLM-Check des Transkripts, falls Metadaten fehlen oder widersprüchlich sind</li>
+            <li>Grenzfälle (z. B. geplantes Closing-Meeting ohne Transkript) → Task in Close: „Transkript fehlt, bitte
+              prüfen"</li>
+            <li>So bleibt die Erkennung robust, ohne auf eine strikte Titelkonvention angewiesen zu sein</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <div class="dd-icon" style="background:#F3EDE6;">🚦</div>
+          <h3>Menschliche Fehler &amp; Kommunikationsrisiken</h3>
+          <p>Der größte Risikofaktor ist nicht die Technik, sondern die Gefahr, dass ein unfertig geprüfter Draft
+            versehentlich versendet wird oder interne Hinweise an den Kunden gelangen.</p>
+          <ul>
+            <li>Interne Warnungen, Fehlermarkierungen oder technische Hinweise werden NIE in den Draft geschrieben</li>
+            <li>Alle Auffälligkeiten landen als Tasks in Close, sichtbar für den Nutzer, aber getrennt vom E-Mail-Text
+            </li>
+            <li>Das System erzeugt lieber einen etwas allgemeineren Draft als einen mit unsicheren oder internen
+              Inhalten</li>
+            <li>Bewusste Designentscheidung: Kontrolle beim Menschen lassen, Automation nur dort, wo sie zuverlässig ist
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     06 — NEXT STEPS
+     ══════════════════════════════════════════════ -->
+    <section class="anim d5">
+      <p class="section-label">06 — Ausblick</p>
+      <h2>Next Steps &amp; Ausbaumöglichkeiten</h2>
+      <ul class="ns-grid">
+        <li>
+          <span class="ns-num">1</span>
+          <div>
+            <strong>API-Verfügbarkeit klären:</strong>
+            Fireflies GraphQL API, Close REST API und Gmail API auf Webhooks, Scopes und Rate Limits prüfen.
+            OAuth2-Flows und nötige Permissions dokumentieren.
+          </div>
+        </li>
+        <li>
+          <span class="ns-num">2</span>
+          <div>
+            <strong>Vorlage finalisieren:</strong>
+            Gemeinsam mit dem Kunden alle Pflichtfelder, optionalen Felder und Fallback-Texte der E-Mail-Vorlage
+            definieren und versioniert ablegen.
+          </div>
+        </li>
+        <li>
+          <span class="ns-num">3</span>
+          <div>
+            <strong>KI-Prompt entwickeln &amp; testen:</strong>
+            Strukturierten Extraktions-Prompt für die Transkript-Analyse bauen, auf realen Closer-Call-Transkripten
+            evaluieren und iterativ verfeinern.
+          </div>
+        </li>
+        <li>
+          <span class="ns-num">4</span>
+          <div>
+            <strong>Monitoring &amp; Feedback-Loop:</strong>
+            Error-Dashboard einrichten, Erfolgsquote und Draft-Qualität tracken. Nach 2–4 Wochen erstes Review mit dem
+            Kunden.
+          </div>
+        </li>
+      </ul>
+      <div class="ns-cta-block">
+        <div class="ns-cta-inner">
+          <p class="ns-cta-kicker">Der nächste Schritt</p>
+          <h3 class="ns-cta-headline">Gefällt euch, was ihr hier seht?</h3>
+          <p class="ns-cta-body">
+            Die Architektur steht, die Designentscheidungen sind begründet, jetzt fehlt nur noch das Gespräch.
+            Ich freue mich darauf, den Rest des Teams kennenzulernen und offene Fragen direkt zu klären.
+          </p>
+          <button class="ns-cta-btn" onclick="folgeInterviewMail()">
+            Folgeinterview vereinbaren →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Stefan Kummerlöw: Probeaufgabe · Automation Manager · Post Closer Call Workflow</span>
+    </footer>
+
+  </div><!-- .page -->
+
+  <!-- Fun "extra mile" modal -->
+  <div id="about-modal" class="about-modal" aria-hidden="true">
+    <div class="about-modal-backdrop" onclick="closeAboutModal()"></div>
+    <div class="about-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+      <button class="about-modal-close" type="button" onclick="closeAboutModal()"
+        aria-label="Modal schließen">✕</button>
+      <p class="about-modal-kicker">System-Limitierung: </p>
+      <h3 id="about-modal-title" class="about-modal-title">Human-in-the-Loop erforderlich</h3>
+      <p class="about-modal-text">
+        <strong>Aktion blockiert.</strong> Die Aufgabenstellung definiert eine klare Systemgrenze: 'Der Entwurf wird
+        nicht automatisch versendet. Der Nutzer prüft und verschickt final selbst'.
+      </p>
+      <p></p>
+      <p class="about-modal-text">
+        Wenn die Herangehensweise passt, freue ich mich über eine Einladung zum nächsten Schritt.
+      </p>
+      <button class="about-modal-cta" type="button" onclick="folgeInterviewMail()">Folgeinterview vereinbaren →</button>
+
+    </div>
+  </div>
+
+  <!-- ══ MERMAID ══ -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      look: 'classic',
+      themeVariables: {
+        primaryColor: '#FDEEE7',   /* light orange bg — process nodes */
+        primaryBorderColor: '#E55225',   /* brand orange border */
+        primaryTextColor: '#7A2A0C',   /* deep orange-brown text */
+        secondaryColor: '#ECFDF5',
+        secondaryBorderColor: '#1A9963',
+        secondaryTextColor: '#0B4D30',
+        tertiaryColor: '#FFF6E0',   /* warm amber bg — decision nodes */
+        tertiaryBorderColor: '#C47A1A',   /* amber border */
+        tertiaryTextColor: '#5C3A00',
+        lineColor: '#B89278',   /* warm gray arrows */
+        fontSize: '13px',
+        fontFamily: "'DM Sans', system-ui, sans-serif",
+        edgeLabelBackground: '#FAF8F5',   /* matches page bg */
+        clusterBkg: '#F3EDE6',
+        titleColor: '#1C1410',   /* warm near-black */
+      }
+    });
+  </script>
+
+  <!-- ══ ZOOM / PAN ══ -->
+  <script>
+    function updateZoomState(wrap) {
+      var el = wrap.querySelector('.mermaid');
+      wrap.classList.toggle('is-zoomed', parseFloat(el.dataset.zoom || '1') > 1);
+    }
+    function zoomDiagram(btn, factor) {
+      var wrap = btn.closest('.mermaid-wrap');
+      var el = wrap.querySelector('.mermaid');
+      var z = Math.min(Math.max(parseFloat(el.dataset.zoom || '1') * factor, 0.3), 5);
+      el.dataset.zoom = z;
+      el.style.transform = 'scale(' + z + ')';
+      updateZoomState(wrap);
+    }
+    function resetZoom(btn) {
+      var wrap = btn.closest('.mermaid-wrap');
+      var el = wrap.querySelector('.mermaid');
+      el.dataset.zoom = '1';
+      el.style.transform = 'scale(1)';
+      updateZoomState(wrap);
+    }
+    document.querySelectorAll('.mermaid-wrap').forEach(function (wrap) {
+      wrap.addEventListener('wheel', function (e) {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        var el = wrap.querySelector('.mermaid');
+        var z = Math.min(Math.max(parseFloat(el.dataset.zoom || '1') * (e.deltaY < 0 ? 1.1 : 0.9), 0.3), 5);
+        el.dataset.zoom = z;
+        el.style.transform = 'scale(' + z + ')';
+        updateZoomState(wrap);
+      }, { passive: false });
+
+      var startX, startY, scrollL, scrollT;
+      wrap.addEventListener('mousedown', function (e) {
+        if (e.target.closest('.zoom-controls')) return;
+        if (parseFloat(wrap.querySelector('.mermaid').dataset.zoom || '1') <= 1) return;
+        wrap.classList.add('is-panning');
+        startX = e.clientX; startY = e.clientY;
+        scrollL = wrap.scrollLeft; scrollT = wrap.scrollTop;
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (!wrap.classList.contains('is-panning')) return;
+        wrap.scrollLeft = scrollL - (e.clientX - startX);
+        wrap.scrollTop = scrollT - (e.clientY - startY);
+      });
+      window.addEventListener('mouseup', function () { wrap.classList.remove('is-panning'); });
+    });
+  </script>
+
+  <!-- ══ ABOUT MODAL ══ -->
+  <script>
+    function openAboutModal() {
+      var m = document.getElementById('about-modal');
+      if (!m) return;
+      m.setAttribute('aria-hidden', 'false');
+      m.classList.add('is-open');
+    }
+
+    function closeAboutModal() {
+      var m = document.getElementById('about-modal');
+      if (!m) return;
+      m.setAttribute('aria-hidden', 'true');
+      m.classList.remove('is-open');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeAboutModal();
+      }
+    });
+
+    function folgeInterviewMail() {
+      closeAboutModal();
+      var mailto = [115, 46, 107, 117, 109, 109, 101, 114, 108, 111, 101, 119, 64, 103, 109, 97, 105, 108, 46, 99, 111, 109].map(function (c) { return String.fromCharCode(c); }).join('');
+      var subject = encodeURIComponent("Review: Probeaufgabe Automation Manager");
+      var body = encodeURIComponent(
+        "Hallo Stefan,\n\n" +
+        "die Probeaufgabe sieht gut aus. Lass uns im Folgeinterview den Workflow gemeinsam durchgehen.\n\n" +
+        "Hier ist mein Link zur Terminbuchung:\n" +
+        "https://cal.com/jens-bohse-u4rioh/15min\n\n" +
+        "Viele Grüße,\n" +
+        "Jens"
+      );
+      window.location.href = "mailto:" + mailto + "?subject=" + subject + "&body=" + body;
+    }
+  </script>
+</body>
+
+</html>
